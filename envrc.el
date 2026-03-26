@@ -57,13 +57,14 @@
 ;; TODO: cleanup the cache?
 
 (require 'seq)
-(require 'json)
 (require 'subr-x)
-(require 'ansi-color)
 (require 'cl-lib)
-(require 'diff-mode) ; for its faces
 (require 'inheritenv)
-(eval-when-compile (require 'tramp))
+(eval-when-compile
+  (require 'ansi-color)
+  (require 'diff-mode) ; for its faces
+  (require 'json)
+  (require 'tramp))
 
 ;;; Custom vars and minor modes
 
@@ -263,6 +264,7 @@ MSG and ARGS are as for that function."
 
 (defun envrc--summarise-changes (items)
   "Create a summary string for ITEMS."
+  (require 'diff-mode)
   (if items
       (cl-loop for (name . val) in items
                with process-environment = (default-value 'process-environment)
@@ -294,6 +296,8 @@ variable names and values."
   (unless (envrc--env-dir-p env-dir)
     (error "%s is not a directory with a .envrc" env-dir))
   (message "Running direnv in %s ... (C-g to abort)" env-dir)
+  (require 'ansi-color)
+  (require 'json)
   (let ((stderr-file (make-temp-file "envrc"))
         result)
     (unwind-protect
